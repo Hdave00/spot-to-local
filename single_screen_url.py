@@ -1,10 +1,11 @@
 """ SingleUrlScreen: Download audio from a direct URL (YouTube video or playlist). """
 
 from textual.screen import Screen
-from textual.containers import Vertical
-from textual.widgets import Header, Footer, Button, Input, Static, LoadingIndicator
+from textual.containers import Vertical, Center
+from textual.widgets import Header, Footer, Button, Input, Static, LoadingIndicator, Select
 from textual.binding import Binding
 from textual import work
+from rich.text import Text
 import functions
 from functions import ConfigStatusBanner
 
@@ -19,15 +20,15 @@ class SingleUrlScreen(Screen):
     #container {
         width: 65;
         height: auto;
-        border: solid $border;
-        background: $panel;
-        padding: 2 4;
+        border: solid #333333;
+        background: #1c1c1c;
+        padding: 2 3;
     }
 
     .title {
         text-style: bold;
         color: $text;
-        margin-bottom: 1;
+        margin-bottom: 2;
     }
 
     Input {
@@ -52,14 +53,16 @@ class SingleUrlScreen(Screen):
     def compose(self):
         yield Header()
         yield ConfigStatusBanner()
-        yield Vertical(
-            Static("Download from Single URL", classes="title"),
-            Input(placeholder="Paste YouTube video or playlist URL...", id="url_input"),
-            Button("Download", variant="primary", id="btn_download"),
-            LoadingIndicator(id="spinner"),
-            Static("", id="status"),
-            Button("Back to Main Menu", id="btn_back"),
-            id="container"
+        yield Center(
+                Vertical(
+                Static("Download from Single URL", classes="title"),
+                Input(placeholder="Paste YouTube video or playlist URL...", id="url_input"),
+                Button("Download", variant="primary", id="btn_download"),
+                LoadingIndicator(id="spinner"),
+                Static("", id="status"),
+                Button("Back to Main Menu", id="btn_back"),
+                id="container"
+            )
         )
         yield Footer()
 
@@ -81,20 +84,23 @@ class SingleUrlScreen(Screen):
         status = self.query_one("#status", Static)
 
         if not url:
-            status.update("[red]Please enter a valid URL.[/red]")
+            status.update(Text("Please enter a valid URL.", style="red"))
             return
 
-        status.update("Downloading...")
+
+        status.update(Text("Downloading...", style="#e0e0e0"))
         self.query_one("#spinner", LoadingIndicator).display = True
         self.query_one("#btn_download", Button).disabled = True
 
         settings = self.app.settings
-        self.run_download(
-            url,
-            settings["format"],
-            settings["output_path"],
-            settings["cookie_file"]
-        )
+        fmt = settings.get("format")
+        if not fmt or fmt is Select.BLANK:
+            fmt = "mp3"
+
+        out_path = settings.get("output_path") or "."
+        cookie = settings.get("cookie_file") or None
+
+        self.run_download(url, fmt, out_path, cookie)
 
     @work(thread=True, exclusive=True)
     def run_download(self, url, fmt, out_path, cookie):
@@ -110,9 +116,9 @@ class SingleUrlScreen(Screen):
         status = self.query_one("#status", Static)
         
         if success:
-            status.update(f"[green]{message}[/green]")
+            status.update(Text(message, style="bold green"))
         else:
-            status.update(f"[red]{message}[/red]")
+            status.update(Text(message, style="red"))
 
     def action_back(self):
         from hub_screen import HubScreen

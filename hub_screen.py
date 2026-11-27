@@ -97,8 +97,8 @@ class HubScreen(Screen):
             from search_screen import SearchScreen
             self.app.switch_screen(SearchScreen())
         elif btn_id == "btn_custom_csv":
-            # TODO Hook up when ready
-            pass
+            from custom_csv_screen import CustomCsvScreen
+            self.app.switch_screen(CustomCsvScreen)
         elif btn_id == "btn_settings":
             from settings_screen import SettingsScreen
             self.app.switch_screen(SettingsScreen())

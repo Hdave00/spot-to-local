@@ -1,7 +1,7 @@
 """ SearchScreen: Search and download individual tracks by track and artist name. """
 
 from textual.screen import Screen
-from textual.containers import Vertical
+from textual.containers import Vertical, Center
 from textual.widgets import Header, Footer, Button, Input, Static, LoadingIndicator
 from textual.binding import Binding
 from textual import work
@@ -48,15 +48,17 @@ class SearchScreen(Screen):
     def compose(self):
         yield Header()
         yield ConfigStatusBanner()
-        yield Vertical(
-            Static("Search & Download Track", classes="title"),
-            Input(placeholder="Track name...", id="track_input"),
-            Input(placeholder="Artist name...", id="artist_input"),
-            Button("Search & Download", variant="primary", id="btn_search"),
-            LoadingIndicator(id="spinner"),
-            Static("", id="status"),
-            Button("Back to Hub", id="btn_back"),
-            id="container"
+        yield Center(
+                Vertical(
+                Static("Search & Download Track", classes="title"),
+                Input(placeholder="Track name...", id="track_input"),
+                Input(placeholder="Artist name...", id="artist_input"),
+                Button("Search & Download", variant="primary", id="btn_search"),
+                LoadingIndicator(id="spinner"),
+                Static("", id="status"),
+                Button("Back to Hub", id="btn_back"),
+                id="container"
+            )
         )
         yield Footer()
 

@@ -13,8 +13,8 @@ import csv
 import re
 import typing
 import logging
-#from rich import print
-#from rich.text import Text
+from rich.panel import Panel
+from rich.text import Text
 
 
 logger = logging.getLogger(__name__)
@@ -23,13 +23,30 @@ logger = logging.getLogger(__name__)
 from textual.widgets import Static
 
 class ConfigStatusBanner(Static):
-    """Displays current active settings persistently."""
+
+    """Displays current active settings as a polished, boxed badge bar."""
+
     def on_mount(self):
         self.update_display()
 
     def update_display(self):
         s = self.app.settings
-        self.update(f" Settings: Format={s['format'].upper()} | Platform={s['platform']} | Out={s['output_path']}")
+        
+        # styled badge text using rich, set the Text to built in class and append as needed
+        text = Text()
+        text.append(" SETTINGS ", style="bold black on #ffffff")
+        text.append(" │ ")
+        text.append("Format: ", style="dim")
+        text.append(f"{s['format'].upper()} ", style="bold cyan")
+        text.append(" │ ")
+        text.append("Platform: ", style="dim")
+        text.append(f"{s['platform']} ", style="bold green")
+        text.append(" │ ")
+        text.append("Out: ", style="dim")
+        text.append(f"{s['output_path']}", style="bold yellow")
+        
+        # wrap in a clean compact panel
+        self.update(Panel(text, border_style="#444444", padding=(0, 1), expand=False))
 
 
 def download_from_url(url, format: typing.Literal["mp3", "m4a", "flac"], output_path=".", cookiefile=None):

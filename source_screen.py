@@ -5,7 +5,7 @@ import os
 import webbrowser
 
 from rich.text import Text
-from textual.containers import Vertical
+from textual.containers import Vertical, Center
 from textual.screen import Screen
 from textual.widgets import Button, Input, Static, Header, Footer
 from textual.binding import Binding
@@ -22,12 +22,19 @@ class SourceScreen(Screen):
         align: center middle;
     }
 
+    #outer-layout {
+        width: 70;
+        height: auto;
+        align: center middle;
+    }
+
     #container {
-        width: 65;
+        width: 100%;
         height: auto;
         border: solid #333333;
         background: #1c1c1c;
         padding: 2 4;
+        margin-top: 1;
     }
 
     #banner {
@@ -73,23 +80,28 @@ class SourceScreen(Screen):
     ]
 
     def compose(self):
-
         yield Header()
-        yield ConfigStatusBanner()
-        yield Vertical(
-            Static("LSAVE", id="banner"),
-            Static(
-                "Export your playlist(s) from Exportify, save the CSV(s) "
-                "somewhere, then point this at that folder.",
-                id="status",
-            ),
-            Static(Text(EXPORTIFY_URL, style="underline"), id="url"),
-            Button("1. Open Exportify in Browser", variant="primary", id="open_exportify"),
-            Input(placeholder="Path to folder with your CSV(s)", id="folder"),
-            Button("Continue to Playlists", id="continue", variant="default"),
-            Button("Back to Main Menu", id="btn_back"),
-            Static("", id="error"),
-            id="container"
+        # Wrap banner + container together in a centered outer layout block
+        yield Center(
+            Vertical(
+                ConfigStatusBanner(),
+                Vertical(
+                    Static("LSAVE", id="banner"),
+                    Static(
+                        "Export your playlist(s) from Exportify, save the CSV(s) "
+                        "somewhere, then point this at that folder.",
+                        id="status",
+                    ),
+                    Static(Text(EXPORTIFY_URL, style="underline"), id="url"),
+                    Button("1. Open Exportify in Browser", variant="primary", id="open_exportify"),
+                    Input(placeholder="Path to folder with your CSV(s)", id="folder"),
+                    Button("Continue to Playlists", id="continue", variant="default"),
+                    Button("Back to Main Menu", id="btn_back"),
+                    Static("", id="error"),
+                    id="container"
+                ),
+                id="outer-layout"
+            )
         )
         yield Footer()
 

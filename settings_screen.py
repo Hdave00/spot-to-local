@@ -14,46 +14,50 @@ class SettingsScreen(Screen):
     }
 
     #settings-container {
-        width: 70;
+        width: 65;
         height: auto;
-        border: solid $border;
-        background: $panel;
-        padding: 2 4;
+        border: solid #333333;
+        background: #1c1c1c;
+        padding: 2 3;
     }
 
     .section-title {
         text-style: bold;
-        color: $text;
-        margin-bottom: 1;
-        margin-top: 1;
+        color: #ffffff;
+        margin-bottom: 2;
+        text-align: center;
     }
 
     .row {
         layout: horizontal;
         height: 3;
         margin-bottom: 1;
+        width: 100%;
     }
 
     Label {
-        width: 25;
+        width: 18;
         content-align: left middle;
+        color: #e0e0e0;
     }
 
+    /* Use 1fr so inputs dynamically fill the remaining row width without overflowing */
     Input {
-        width: 40;
+        width: 1fr;
     }
 
     Select {
-        width: 40;
+        width: 1fr;
     }
 
     #actions {
         margin-top: 2;
-        align: right middle;
+        height: auto;
     }
     
     Button {
-        margin-left: 2;
+        width: 100%;
+        margin-bottom: 1;
     }
     """
 
