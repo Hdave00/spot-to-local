@@ -1,4 +1,5 @@
 import os, re, csv, sys, argparse, unicodedata
+from collections.abc import Callable
 from functions import read_exportify_csv_file, download_spotify_song
 
 
@@ -10,7 +11,11 @@ except ImportError:
     WINDOWS_PLATFORM = False
 
 
-sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except (AttributeError, OSError):
+        pass
 
 
 def run(csv_folder, output_base, audio_format="mp3", platform="youtube"):
@@ -93,7 +98,7 @@ def run(csv_folder, output_base, audio_format="mp3", platform="youtube"):
 
 def list_csv_files(folder: str) -> list[dict]:
     """ Scan folder for .csv files, same sort/normalize as run(). Returns [{"path", "name"}] per file, no track count, since that means parsing
-    every file up front; tracks.py shows the real count once opened. """
+    every file up front; tracks.py shows the actual count once opened. """
 
     entries = sorted(
         os.scandir(folder),
@@ -191,7 +196,7 @@ def save_skipped(skipped_songs, output_base):
 
 
 # NOTE function stays in batch_download.py due to it being called here by run(), 
-def download_one(track, audio_format, platform, output_dir, cookiefile=None):
+def download_one(track, audio_format, platform, output_dir, cookiefile=None, on_progress: Callable[[float, str], None] | None = None):
 
     """Returns 'done' or 'skipped'. Raises if it fails (after the youtube fallback)."""
 
@@ -203,16 +208,26 @@ def download_one(track, audio_format, platform, output_dir, cookiefile=None):
         return "skipped"
 
     try:
-        download_spotify_song(format=audio_format, metadata=track,
-                              output_path=output_dir, cookiefile=cookiefile,
-                              platform=platform)
+        download_spotify_song(
+            format=audio_format,
+            metadata=track,
+            output_path=output_dir,
+            cookiefile=cookiefile,
+            platform=platform,
+            on_progress=on_progress,
+        )
     except Exception:
         if platform != "ytmusic":
             raise
         # ytmusic failed, retry once on plain YouTube; if this raises, the caller sees it
-        download_spotify_song(format=audio_format, metadata=track,
-                              output_path=output_dir, cookiefile=cookiefile,
-                              platform="youtube")
+        download_spotify_song(
+            format=audio_format,
+            metadata=track,
+            output_path=output_dir,
+            cookiefile=cookiefile,
+            platform="youtube",
+            on_progress=on_progress,
+        )
     return "done"
 
  

@@ -15,6 +15,7 @@ import typing
 import logging
 from rich.panel import Panel
 from rich.text import Text
+from collections.abc import Callable
 
 
 logger = logging.getLogger(__name__)
@@ -83,8 +84,8 @@ def download_from_url(url, format: typing.Literal["mp3", "m4a", "flac"], output_
         ydl.download([url])
 
 
-def download_from_query(song, format: typing.Literal["mp3", "m4a", "flac"], output_path=".", cookiefile=None, platform="youtube"):
-        
+def download_from_query(song, format: typing.Literal["mp3", "m4a", "flac"], output_path=".", cookiefile=None, platform="youtube", 
+                        on_progress: Callable[[float, str], None] | None = None):
 
     search_query = f"{song['track_name']} by {song['artist_name']}"
     
@@ -121,6 +122,11 @@ def download_from_query(song, format: typing.Literal["mp3", "m4a", "flac"], outp
         'ignoreerrors': False,
         'cookiefile': cookiefile
     }
+
+    # check progress and call ydl progress hooks
+    if on_progress is not None:
+        ydl_opts["progress_hooks"] = [_make_ydl_hook(on_progress)]
+
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([search_input])
 
@@ -128,6 +134,30 @@ def download_from_query(song, format: typing.Literal["mp3", "m4a", "flac"], outp
 def sanitize_string(string: str) -> str:
     """Removes illegal characters from a filename."""
     return re.sub(r'[<>:"/\\|?*]', '_', string)
+
+
+# NOTE -- nested ydl hook function to be a callable wrapper for progress intdication
+def _make_ydl_hook(on_progress: Callable[[float, str], None] | None):
+
+    def _hook(d: dict):
+
+        if not on_progress:
+            return
+
+        # initate status and get current status, if status is downloading, get total bytes and downloaded, convert the percent average by division and check for 0
+        # also check for speed to display current dl speed
+        status = d.get("status")
+        if status == "downloading":
+            total = d.get("total_bytes") or d.get("total_bytes_estimate") or 0
+            downloaded = d.get("downloaded_bytes") or 0
+            pct = (downloaded / total * 100.0) if total > 0 else 0.0
+            speed = d.get("speed")
+            speed_str = f"{speed / 1024:.0f} KB/s" if speed else ""
+            on_progress(pct, speed_str)
+        elif status == "finished":
+            on_progress(100.0, "converting")
+
+    return _hook
 
 
 def read_tunemymusic_csv_file(file_path: str) -> list:
@@ -336,7 +366,8 @@ def embed_spotify_metadata_mutagen(audiofile, image_file_path, metadata, format:
         logger.exception(f"An error occurred during metadata embedding for track {track_name}: {e}")
 
         
-def download_spotify_song(format: typing.Literal["mp3", "flac", "m4a"], metadata, output_path='.', cookiefile=None, platform="youtube"):
+def download_spotify_song(format: typing.Literal["mp3", "flac", "m4a"], metadata, output_path='.', cookiefile=None, platform="youtube",
+                          on_progress: Callable[[float, str], None] | None = None,):
     if metadata is None:
         logger.exception("no song metadata, skipping song...")
         return
@@ -396,7 +427,10 @@ def download_spotify_song(format: typing.Literal["mp3", "flac", "m4a"], metadata
         'cookiefile': cookiefile,
     }
 
-    # audio download
+    # audio download, call progress hooks here as well
+    if on_progress is not None:
+        ydl_opts["progress_hooks"] = [_make_ydl_hook(on_progress)]
+
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             ydl.download([search_input])
