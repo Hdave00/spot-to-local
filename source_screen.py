@@ -79,6 +79,7 @@ class SourceScreen(Screen):
 
     ]
 
+    #TODO - add section for exportify login, to be exposed via a layer of our own exportify client
     def compose(self):
         yield Header()
         # Wrap banner + container together in a centered outer layout block
@@ -131,6 +132,11 @@ class SourceScreen(Screen):
             webbrowser.open(EXPORTIFY_URL)
         except webbrowser.Error:
             pass
+
+
+    #TODO
+    def login_exportify(self):
+        ...
     
 
     def try_continue(self):
