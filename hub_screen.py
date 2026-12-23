@@ -44,6 +44,8 @@ class HubScreen(Screen):
 
     # Add bindings for number keys 1 through 5 and quit
     BINDINGS = [
+        Binding("up", "move_up", "Up", priority=True, show=False),
+        Binding("down", "move_down", "Down", priority=True, show=False),
         Binding("1", "goto_exportify", "Exportify CSV"),
         Binding("2", "goto_single_url", "Single URL"),
         Binding("3", "goto_search", "Search"),
@@ -69,6 +71,18 @@ class HubScreen(Screen):
             )
         )
         yield Footer()
+
+
+    def on_mount(self) -> None:
+        # Ensure arrow-key navigation starts on a button immediately
+        self.query_one("#btn_exportify", Button).focus()
+
+    def action_move_up(self) -> None:
+        self.focus_previous(Button)
+
+    def action_move_down(self) -> None:
+        self.focus_next(Button)
+    
 
     # Action handlers linked to number key bindings
     def action_goto_exportify(self):

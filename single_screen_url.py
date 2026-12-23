@@ -111,6 +111,8 @@ class SingleUrlScreen(Screen):
             self.app.call_from_thread(self.download_complete, False, f"Error: {e}")
 
     def download_complete(self, success: bool, message: str):
+
+        # dont show download button or spinner, we just want to change/update status when needed
         self.query_one("#spinner", LoadingIndicator).display = False
         self.query_one("#btn_download", Button).disabled = False
         status = self.query_one("#status", Static)
