@@ -62,7 +62,7 @@ class HubScreen(Screen):
             Vertical(
                 Static("LSAVE TUI", classes="title-banner"),
                 Static("Select a download mode or configure settings", classes="subtitle"),
-                Button("1. Exportify CSV Playlists", id="btn_exportify", variant="primary"),
+                Button("1. Exportify CSV Playlists", id="btn_exportify",),
                 Button("2. Single URL Download", id="btn_single_url"),
                 Button("3. Search & Download", id="btn_search"),
                 Button("4. Custom CSV / TuneMyMusic", id="btn_custom_csv"),
