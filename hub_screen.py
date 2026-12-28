@@ -4,6 +4,7 @@ from textual.screen import Screen
 from textual.containers import Vertical, Center
 from textual.widgets import Header, Footer, Button, Static
 from textual.binding import Binding
+from textual import on
 from functions import ConfigStatusBanner
 
 
@@ -54,6 +55,12 @@ class HubScreen(Screen):
         Binding("escape", "back", "Back"),
         Binding("q", "quit_app", "Quit"),
     ]
+
+    # for enter button
+    @on(Button.Pressed)
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id:
+            self.handle_navigation(event.button.id)
 
     def compose(self):
         yield Header()
