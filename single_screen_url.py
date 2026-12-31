@@ -80,6 +80,7 @@ class SingleUrlScreen(Screen):
             self.start_download()
 
     def start_download(self):
+
         url = self.query_one("#url_input", Input).value.strip()
         status = self.query_one("#status", Static)
 
@@ -102,6 +103,7 @@ class SingleUrlScreen(Screen):
 
         self.run_download(url, fmt, out_path, cookie)
 
+    # TODO -> Add visualisations of which out of which track is in process, next and already downloaded, if the link provided is a playlist of multiple tracks.
     @work(thread=True, exclusive=True)
     def run_download(self, url, fmt, out_path, cookie):
         try:
