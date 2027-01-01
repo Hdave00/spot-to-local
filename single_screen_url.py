@@ -69,15 +69,18 @@ class SingleUrlScreen(Screen):
     def on_mount(self):
         self.query_one("#spinner", LoadingIndicator).display = False
 
+
     def on_button_pressed(self, event: Button.Pressed):
         if event.button.id == "btn_download":
             self.start_download()
         elif event.button.id == "btn_back":
             self.action_back()
 
+
     def on_input_submitted(self, event: Input.Submitted):
         if event.input.id == "url_input":
             self.start_download()
+
 
     def start_download(self):
 
@@ -103,14 +106,17 @@ class SingleUrlScreen(Screen):
 
         self.run_download(url, fmt, out_path, cookie)
 
+
     # TODO -> Add visualisations of which out of which track is in process, next and already downloaded, if the link provided is a playlist of multiple tracks.
     @work(thread=True, exclusive=True)
     def run_download(self, url, fmt, out_path, cookie):
+
         try:
             functions.download_from_url(url, fmt, out_path, cookie)
             self.app.call_from_thread(self.download_complete, True, "Successfully downloaded!")
         except Exception as e:
             self.app.call_from_thread(self.download_complete, False, f"Error: {e}")
+
 
     def download_complete(self, success: bool, message: str):
 
@@ -124,12 +130,14 @@ class SingleUrlScreen(Screen):
         else:
             status.update(Text(message, style="red"))
 
+
     def action_back(self):
         from hub_screen import HubScreen
         if isinstance(self, HubScreen):
             self.app.exit(message="Thank you for using Lsave. Goodbye!")
         else:
             self.app.switch_screen(HubScreen())
+
 
     def action_quit_app(self):
         self.app.exit(message="Thank you for using Lsave. Goodbye!")
