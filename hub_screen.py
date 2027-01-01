@@ -89,7 +89,7 @@ class HubScreen(Screen):
 
     def action_move_down(self) -> None:
         self.focus_next(Button)
-    
+
 
     # Action handlers linked to number key bindings
     def action_goto_exportify(self):
@@ -123,6 +123,9 @@ class HubScreen(Screen):
         elif btn_id == "btn_settings":
             from settings_screen import SettingsScreen
             self.app.switch_screen(SettingsScreen())
+
+    def action_back(self):
+        self.app.exit(message="Thank you for using Lsave. Goodbye!")
 
     def action_quit_app(self):
         self.app.exit(message="Thank you for using Lsave. Goodbye!")
